@@ -1906,6 +1906,42 @@
       align-self: flex-end;
       margin-bottom: 6px;
     }
+
+    /* Fluid auto-resize for any phone, tablet, or desktop screen */
+    .app-shell {
+      height: 100dvh;
+      width: 100dvw;
+      padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    @media (max-height: 540px), (max-width: 960px) {
+      .app-shell { gap: 8px; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+      .topbar { padding: 5px 10px; border-radius: 14px; }
+      .slide-tab { padding: 5px 10px; font-size: 11px; }
+      .panel { padding: clamp(10px, 1.8vw, 16px); gap: 8px; }
+      .overview-grid { grid-template-columns: minmax(250px, 0.92fr) minmax(300px, 1.35fr); gap: 8px; }
+      .flip-unit { width: clamp(46px, 6.8vw, 68px); height: clamp(58px, 13vh, 84px); font-size: clamp(1.6rem, 4.4vh, 2.5rem); border-radius: 12px; }
+      .flip-unit.flip-sec { width: clamp(36px, 5.2vw, 52px); height: clamp(46px, 10vh, 66px); font-size: clamp(1.2rem, 3.3vh, 1.8rem); }
+      .flip-sep { font-size: clamp(1.3rem, 3.6vh, 2rem); }
+      .analog-wrap { width: clamp(78px, 18vh, 124px); height: clamp(78px, 18vh, 124px); }
+      .digital-time { font-size: clamp(1.8rem, 6vh, 3.2rem); }
+      .metrics-grid { gap: 8px; }
+      .metric-card { padding: 8px 10px; gap: 4px; }
+      .metric-value { font-size: clamp(16px, 3.8vh, 22px); }
+      .sparkline-box { height: clamp(24px, 7vh, 40px); }
+      .monitor-footer { display: none; }
+      .slide-dock { padding: 4px 10px; }
+      .popup { max-height: calc(100dvh - 64px); max-width: calc(100dvw - 20px); }
+    }
+    @media (max-width: 680px) and (orientation: portrait) {
+      .overview-grid { grid-template-columns: 1fr; overflow-y: auto; }
+      .thermal-layout { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+    .app-custom-icon {
+      width: 24px; height: 24px; border-radius: 7px; object-fit: cover; display: none;
+      border: 1px solid var(--glass-border);
+    }
+    .app-custom-icon.active { display: block; }
+
   </style>
 </head>
 <body>
@@ -2583,6 +2619,16 @@
           <span class="swatch" style="background: linear-gradient(135deg, #121214, #F4F4F6);"></span>
           Charcoal Onyx (Dark)
         </button>
+      </div>
+
+            <div class="glass-tile color-row">
+        <span style="font-size: 12px;">Custom App Icon</span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <img id="appIconPreview" class="app-custom-icon" alt="App icon" />
+          <label class="btn" for="optAppIconFile" style="padding: 4px 8px; font-size: 11px; cursor: pointer;">Choose Icon</label>
+          <input type="file" id="optAppIconFile" accept="image/*" style="display: none;" />
+          <button class="btn" id="resetAppIconBtn" style="padding: 4px 8px; font-size: 11px;">Reset</button>
+        </div>
       </div>
 
       <div class="glass-tile color-row">
@@ -4816,6 +4862,47 @@
           if (hostInput) hostInput.value = '';
           disconnectRustHost();
           showToast('Switched to standalone mode');
+        });
+      }
+
+
+      // Custom App Icon uploader (persisted in localStorage + favicon)
+      function applyCustomAppIcon(dataUrl) {
+        const img = document.getElementById('appIconPreview');
+        if (img) {
+          if (dataUrl) { img.src = dataUrl; img.classList.add('active'); }
+          else { img.removeAttribute('src'); img.classList.remove('active'); }
+        }
+        let link = document.querySelector('link[rel="icon"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'icon';
+          document.head.appendChild(link);
+        }
+        if (dataUrl) link.href = dataUrl;
+      }
+      const savedIcon = store.get('customAppIcon', '');
+      if (savedIcon) applyCustomAppIcon(savedIcon);
+      const iconInput = document.getElementById('optAppIconFile');
+      if (iconInput) {
+        iconInput.addEventListener('change', e => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = ev => {
+            store.set('customAppIcon', ev.target.result);
+            applyCustomAppIcon(ev.target.result);
+            showToast('Custom app icon applied');
+          };
+          r.readAsDataURL(f);
+        });
+      }
+      const resetIconBtn = document.getElementById('resetAppIconBtn');
+      if (resetIconBtn) {
+        resetIconBtn.addEventListener('click', () => {
+          store.set('customAppIcon', '');
+          applyCustomAppIcon('');
+          showToast('Default icon restored');
         });
       }
 

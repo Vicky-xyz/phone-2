@@ -6,6 +6,9 @@
     <application
         android:allowBackup="true"
         android:label="Aether Pulse"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:resizeableActivity="true"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"
