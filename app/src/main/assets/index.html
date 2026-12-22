@@ -2,12 +2,7 @@
 <html lang="en" data-theme="twilight">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0f131a" />
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aether — Landscape Clock &amp; Live Monitor</title>
   <style>
     :root {
@@ -1907,42 +1902,6 @@
       margin-bottom: 6px;
     }
 
-    /* Fluid auto-resize for any phone, tablet, or desktop screen */
-    .app-shell {
-      height: 100dvh;
-      width: 100dvw;
-      padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    }
-    @media (max-height: 540px), (max-width: 960px) {
-      .app-shell { gap: 8px; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
-      .topbar { padding: 5px 10px; border-radius: 14px; }
-      .slide-tab { padding: 5px 10px; font-size: 11px; }
-      .panel { padding: clamp(10px, 1.8vw, 16px); gap: 8px; }
-      .overview-grid { grid-template-columns: minmax(250px, 0.92fr) minmax(300px, 1.35fr); gap: 8px; }
-      .flip-unit { width: clamp(46px, 6.8vw, 68px); height: clamp(58px, 13vh, 84px); font-size: clamp(1.6rem, 4.4vh, 2.5rem); border-radius: 12px; }
-      .flip-unit.flip-sec { width: clamp(36px, 5.2vw, 52px); height: clamp(46px, 10vh, 66px); font-size: clamp(1.2rem, 3.3vh, 1.8rem); }
-      .flip-sep { font-size: clamp(1.3rem, 3.6vh, 2rem); }
-      .analog-wrap { width: clamp(78px, 18vh, 124px); height: clamp(78px, 18vh, 124px); }
-      .digital-time { font-size: clamp(1.8rem, 6vh, 3.2rem); }
-      .metrics-grid { gap: 8px; }
-      .metric-card { padding: 8px 10px; gap: 4px; }
-      .metric-value { font-size: clamp(16px, 3.8vh, 22px); }
-      .sparkline-box { height: clamp(24px, 7vh, 40px); }
-      .monitor-footer { display: none; }
-      .slide-dock { padding: 4px 10px; }
-      .popup { max-height: calc(100dvh - 64px); max-width: calc(100dvw - 20px); }
-    }
-    @media (max-width: 680px) and (orientation: portrait) {
-      .overview-grid { grid-template-columns: 1fr; overflow-y: auto; }
-      .thermal-layout { grid-template-columns: 1fr; overflow-y: auto; }
-    }
-    .app-custom-icon {
-      width: 24px; height: 24px; border-radius: 7px; object-fit: cover; display: none;
-      border: 1px solid var(--glass-border);
-    }
-    .app-custom-icon.active { display: block; }
-
-
     /* Merged Settings Button (No Top Page Header) + Accessible Screen Scale */
     .merged-settings-btn {
       position: fixed;
@@ -1972,9 +1931,219 @@
       -webkit-overflow-scrolling: touch;
     }
 
+
+    /* === PhoneBox-Style Frame Window === */
+    .phonebox-stage {
+      width: 100dvw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .phonebox-frame {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s ease;
+    }
+    .phonebox-screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      transform: translateZ(0);
+    }
+    .pb-camera, .pb-hw-btn, .pb-frame-resize, .phonebox-bar {
+      display: none;
+    }
+
+    html.frame-window-active body {
+      background: radial-gradient(circle at 50% 35%, #1c222d 0%, #0d1016 70%, #07090d 100%);
+    }
+    html.frame-window-active .phonebox-stage {
+      padding: 18px 20px 64px;
+      gap: 14px;
+    }
+    html.frame-window-active .phonebox-frame {
+      width: var(--pb-w, min(960px, calc(100vw - 48px)));
+      height: var(--pb-h, min(480px, calc(100vh - 104px)));
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 88px);
+      min-width: 340px;
+      min-height: 280px;
+      padding: 12px;
+      border-radius: 34px;
+      background: linear-gradient(145deg, #272b34 0%, #14171d 48%, #0b0d11 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 30px 75px rgba(0, 0, 0, 0.72),
+        0 8px 24px rgba(0, 0, 0, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.65);
+    }
+    html.frame-window-active .phonebox-screen {
+      border-radius: 23px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--bg-base, #0f131a);
+    }
+    html.frame-window-active .app-shell {
+      width: 100%;
+      height: 100%;
+    }
+    html.frame-window-active .pb-camera {
+      display: block;
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2a3448 0%, #07090d 72%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 0 3px rgba(96, 165, 250, 0.35);
+      z-index: 60;
+      pointer-events: none;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    html.frame-window-active .phonebox-frame.portrait .pb-camera {
+      left: 50%;
+      top: 20px;
+      transform: translateX(-50%);
+    }
+    html.frame-window-active .pb-hw-btn {
+      display: block;
+      position: absolute;
+      background: linear-gradient(90deg, #333946, #1c2028);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+    html.frame-window-active .pb-btn-power {
+      top: -3px;
+      right: 120px;
+      width: 44px;
+      height: 3px;
+    }
+    html.frame-window-active .pb-btn-vol {
+      top: -3px;
+      right: 178px;
+      width: 72px;
+      height: 3px;
+    }
+    html.frame-window-active .phonebox-frame.portrait .pb-btn-power {
+      top: 120px;
+      right: -3px;
+      width: 3px;
+      height: 44px;
+    }
+    html.frame-window-active .phonebox-frame.portrait .pb-btn-vol {
+      top: 178px;
+      right: -3px;
+      width: 3px;
+      height: 72px;
+    }
+    html.frame-window-active .pb-frame-resize {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 0 0 28px 0;
+      cursor: nwse-resize;
+      z-index: 70;
+      color: rgba(255, 255, 255, 0.45);
+      transition: color 0.15s ease;
+    }
+    html.frame-window-active .pb-frame-resize:hover {
+      color: rgba(255, 255, 255, 0.92);
+    }
+    html.frame-window-active .phonebox-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(18, 22, 30, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      color: #e6edf7;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      flex-wrap: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+    .pb-bar-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #d6dfec;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .pb-bar-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+    .pb-bar-btn.active {
+      background: rgba(136, 192, 208, 0.24);
+      border-color: rgba(136, 192, 208, 0.65);
+      color: #fff;
+    }
+    .pb-bar-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+    .pb-bar-dim {
+      color: #93a1b5;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    /* Portrait responsive layout inside PhoneBox frame */
+    .phonebox-frame.portrait .main-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .phonebox-frame.portrait .metrics-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .phonebox-frame.portrait .widgets-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .phonebox-frame.portrait .merged-settings-btn {
+      top: 16px;
+      left: 18px;
+    }
+
   </style>
 </head>
 <body>
+  <div class="phonebox-stage" id="phoneboxStage">
+    <div class="phonebox-frame" id="phoneboxFrame">
+      <div class="pb-hw-btn pb-btn-power" aria-hidden="true"></div>
+      <div class="pb-hw-btn pb-btn-vol" aria-hidden="true"></div>
+      <div class="pb-camera" aria-hidden="true"></div>
+      <div class="phonebox-screen" id="phoneboxScreen">
   <div class="wallpaper-bg" id="wallpaperBg" aria-hidden="true"></div>
   <div class="wallpaper-dim" aria-hidden="true"></div>
   <div class="ambient-bg" id="ambientBg" aria-hidden="true"></div>
@@ -2119,7 +2288,7 @@
                 <div class="glass-tile metric-card stagger-item" style="--stagger-i: 2;" data-inspect="cpu" role="button" tabindex="0">
                   <div class="metric-top">
                     <div class="metric-label">Processor</div>
-                    <span class="metric-hw-name" id="cpuModelLabel">AMD Ryzen 9 7950X 16-Core Processor</span>
+                    <span class="metric-hw-name">AMD Ryzen 9 7950X 16-Core Processor</span>
                   </div>
                   <div class="metric-val-row">
                     <div class="metric-value" id="valCpu">42%</div>
@@ -2135,7 +2304,7 @@
                 <div class="glass-tile metric-card stagger-item" style="--stagger-i: 3;" data-inspect="gpu" role="button" tabindex="0">
                   <div class="metric-top">
                     <div class="metric-label">Graphics</div>
-                    <span class="metric-hw-name" id="gpuModelLabel">NVIDIA GeForce RTX 4080</span>
+                    <span class="metric-hw-name">NVIDIA GeForce RTX 4080</span>
                   </div>
                   <div class="metric-val-row">
                     <div class="metric-value" id="valGpu">6%</div>
@@ -2202,7 +2371,7 @@
 
               <div class="monitor-footer">
                 <span>Click any tile for live inspector · Slide right for full Thermal &amp; Hotspot map</span>
-                <span><span id="telemetryModeLabel">Simulated hardware telemetry</span> · FPS: <strong id="footerFps" style="color: var(--text-2);">60</strong></span>
+                <span>Simulated hardware telemetry · FPS: <strong id="footerFps" style="color: var(--text-2);">60</strong></span>
               </div>
             </section>
           </div>
@@ -2637,16 +2806,6 @@
         </button>
       </div>
 
-            <div class="glass-tile color-row">
-        <span style="font-size: 12px;">Custom App Icon</span>
-        <div style="display: flex; align-items: center; gap: 6px;">
-          <img id="appIconPreview" class="app-custom-icon" alt="App icon" />
-          <label class="btn" for="optAppIconFile" style="padding: 4px 8px; font-size: 11px; cursor: pointer;">Choose Icon</label>
-          <input type="file" id="optAppIconFile" accept="image/*" style="display: none;" />
-          <button class="btn" id="resetAppIconBtn" style="padding: 4px 8px; font-size: 11px;">Reset</button>
-        </div>
-      </div>
-
       <div class="glass-tile color-row">
         <span style="font-size: 12px;">Custom Accent</span>
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -2656,6 +2815,14 @@
       </div>
 
       <div class="cust-label">Glassmorphism (Blur · Refraction · Depth)</div>
+      <div class="glass-tile" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;">
+        <span style="font-size:12px;">PhoneBox Frame Window</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="optFrameToggleBtn" style="padding:4px 9px;font-size:11px;">Frame: On</button>
+          <button class="btn" id="optFrameRotateBtn" style="padding:4px 9px;font-size:11px;">↻ Rotate</button>
+        </div>
+      </div>
+
       <div class="glass-tile slider-card">
         <div class="slider-row"><span>Screen Size / UI Scale</span><strong id="lblUiScale" style="font-family: var(--font-mono); color: var(--accent);">100%</strong></div>
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -2718,16 +2885,6 @@
       </button>
     </div>
     <div class="popup-body">
-            <div class="cust-label">Laptop Host (Optional Live Link)</div>
-      <div class="glass-tile slider-card">
-        <div class="slider-row"><span>Host WebSocket URL</span><strong id="hostConnBadge" style="font-family: var(--font-mono); color: var(--text-2);">Standalone</strong></div>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <input type="text" id="optHostUrl" class="input-field" placeholder="wss://your-tunnel/ws or ws://192.168.1.x:7878/ws" style="flex: 1; min-width: 160px;" />
-          <button class="btn btn-accent" id="connectHostBtn" style="padding: 5px 10px;">Connect</button>
-          <button class="btn" id="disconnectHostBtn" style="padding: 5px 10px;">Disconnect</button>
-        </div>
-      </div>
-
       <div class="cust-label">Charts &amp; Units</div>
       <div class="glass-tile toggle-row">
         <span style="font-size: 12px;">Sparkline Style</span>
@@ -2820,6 +2977,31 @@
 
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      </div>
+      <div class="pb-frame-resize" id="pbFrameResize" title="Drag to resize phone frame" aria-label="Resize frame">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="10" y1="4" x2="4" y2="10"/><line x1="10" y1="8" x2="8" y2="10"/></svg>
+      </div>
+    </div>
+
+    <div class="phonebox-bar" id="phoneboxBar" role="toolbar" aria-label="PhoneBox Frame Window controls">
+      <span style="color:#88c0d0;font-weight:700;padding:0 4px;">PhoneBox Frame</span>
+      <div class="pb-bar-sep"></div>
+      <button class="pb-bar-btn active" data-pb-ratio="19.5:9">19.5:9</button>
+      <button class="pb-bar-btn" data-pb-ratio="16:9">16:9</button>
+      <button class="pb-bar-btn" data-pb-ratio="20:9">20:9</button>
+      <button class="pb-bar-btn" data-pb-ratio="4:3">4:3</button>
+      <div class="pb-bar-sep"></div>
+      <button class="pb-bar-btn" id="pbRotateBtn" title="Rotate Landscape / Portrait">↻ Rotate</button>
+      <div class="pb-bar-sep"></div>
+      <button class="pb-bar-btn" id="pbScaleDownBtn" title="Zoom out">−</button>
+      <span class="pb-bar-dim" id="pbScaleLbl">100%</span>
+      <button class="pb-bar-btn" id="pbScaleUpBtn" title="Zoom in">+</button>
+      <span class="pb-bar-dim" id="pbDimLbl">960×443</span>
+      <div class="pb-bar-sep"></div>
+      <button class="pb-bar-btn" id="pbFullscreenBtn" title="Switch to Full Screen">⛶ Full</button>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -3245,6 +3427,8 @@
         const lblUi = document.getElementById('lblUiScale');
         if (optUi) optUi.value = uiSc;
         if (lblUi) lblUi.textContent = `${uiSc}%`;
+        const pbScLbl = document.getElementById('pbScaleLbl');
+        if (pbScLbl) pbScLbl.textContent = `${uiSc}%`;
         root.style.setProperty('--glass-blur', `${c.blur}px`);
         root.style.setProperty('--r-card', `${c.radius}px`);
         root.style.setProperty('--r-tile', `${Math.max(8, c.radius - 8)}px`);
@@ -3562,7 +3746,7 @@
       }
 
       function tickTelemetry() {
-        if (state.paused || liveHostConnected) return;
+        if (state.paused) return;
         const t = getWorkloadTargets();
         const cpu = stepSeries(telemetry.cpu, t.cpu, 14, 2, 100);
         const ram = stepSeries(telemetry.ram, t.ram, 4, 15, 98);
@@ -4104,19 +4288,6 @@
         const newProcInput = document.getElementById('newProcName');
         const launchProcess = () => {
           const rawName = (newProcInput ? newProcInput.value.trim() : '') || `Worker #${nextPid}`;
-          if (liveHostConnected && newProcInput && newProcInput.value.trim()) {
-            const parts = newProcInput.value.trim().split(/\s+/);
-            fetch(`${getApiBase()}/api/processes/run`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ command: parts[0], args: parts.slice(1) })
-            })
-              .then(r => r.json())
-              .then(res => showToast(res.message || 'Process started'))
-              .catch(() => showToast('Failed to start process on laptop'));
-            newProcInput.value = '';
-            return;
-          }
           const safeName = rawName.replace(/[<>]/g, '').slice(0, 26);
           processes.unshift({
             pid: nextPid++,
@@ -4631,13 +4802,6 @@
         const endProcBtn = e.target.closest('[data-end-proc]');
         if (endProcBtn) {
           const pid = parseInt(endProcBtn.dataset.endProc, 10);
-          if (liveHostConnected) {
-            fetch(`${getApiBase()}/api/processes/${pid}/kill`, { method: 'POST' })
-              .then(r => r.json())
-              .then(res => showToast(res.message || `Ended PID ${pid}`))
-              .catch(() => showToast('Failed to reach laptop host'));
-            return;
-          }
           const idx = processes.findIndex(p => p.pid === pid);
           if (idx >= 0) {
             const ended = processes.splice(idx, 1)[0];
@@ -4704,252 +4868,145 @@
         if (vpEl) vpEl.textContent = `${window.innerWidth}×${window.innerHeight}`;
       });
 
+      // === PhoneBox Frame Window Controller ===
+      const pbState = {
+        active: (() => {
+          const saved = localStorage.getItem('ap_pb_frame');
+          if (saved !== null) return saved === '1';
+          const isAndroidWebView = /wv|Android/i.test(navigator.userAgent) && window.innerWidth <= 920;
+          return !isAndroidWebView && window.innerWidth > 860;
+        })(),
+        ratio: localStorage.getItem('ap_pb_ratio') || '19.5:9',
+        portrait: localStorage.getItem('ap_pb_portrait') === '1',
+        customW: null,
+        customH: null
+      };
 
-      // === Rust Secondary Display Host Bridge (WebSocket + Process API + Screen Wake Lock) ===
-      let liveHostConnected = false;
-      let wakeLockSentinel = null;
+      const PB_RATIOS = {
+        '19.5:9': 19.5 / 9,
+        '16:9': 16 / 9,
+        '20:9': 20 / 9,
+        '4:3': 4 / 3
+      };
 
-      async function requestScreenWakeLock() {
-        try {
-          if ('wakeLock' in navigator && !wakeLockSentinel) {
-            wakeLockSentinel = await navigator.wakeLock.request('screen');
-            wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      function applyPhoneBoxFrame() {
+        const root = document.documentElement;
+        const frame = document.getElementById('phoneboxFrame');
+        const dimLbl = document.getElementById('pbDimLbl');
+        const scaleLbl = document.getElementById('pbScaleLbl');
+        const toggleBtn = document.getElementById('optFrameToggleBtn');
+
+        root.classList.toggle('frame-window-active', pbState.active);
+        if (frame) frame.classList.toggle('portrait', pbState.portrait);
+        if (toggleBtn) toggleBtn.textContent = pbState.active ? 'Frame: On' : 'Frame: Off';
+
+        if (pbState.active && frame) {
+          const maxW = Math.max(360, window.innerWidth - 48);
+          const maxH = Math.max(300, window.innerHeight - 96);
+          let w, h;
+          if (pbState.customW && pbState.customH) {
+            w = Math.min(maxW, Math.max(340, pbState.customW));
+            h = Math.min(maxH, Math.max(280, pbState.customH));
+          } else {
+            const baseR = PB_RATIOS[pbState.ratio] || (19.5 / 9);
+            const r = pbState.portrait ? (1 / baseR) : baseR;
+            w = Math.min(maxW, pbState.portrait ? 430 : 980);
+            h = Math.round(w / r);
+            if (h > maxH) {
+              h = maxH;
+              w = Math.round(h * r);
+            }
           }
-        } catch {}
+          frame.style.setProperty('--pb-w', `${w}px`);
+          frame.style.setProperty('--pb-h', `${h}px`);
+          if (dimLbl) dimLbl.textContent = `${w}×${h}`;
+        }
+        if (scaleLbl) scaleLbl.textContent = `${state.custom.uiScale || 100}%`;
+        document.querySelectorAll('[data-pb-ratio]').forEach(b => {
+          b.classList.toggle('active', b.dataset.pbRatio === pbState.ratio && !pbState.customW);
+        });
+        localStorage.setItem('ap_pb_frame', pbState.active ? '1' : '0');
+        localStorage.setItem('ap_pb_ratio', pbState.ratio);
+        localStorage.setItem('ap_pb_portrait', pbState.portrait ? '1' : '0');
+        setTimeout(() => { drawAllCharts(); }, 80);
       }
-      document.addEventListener('pointerdown', requestScreenWakeLock, { once: true });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') requestScreenWakeLock();
+
+      document.querySelectorAll('[data-pb-ratio]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pbState.ratio = btn.dataset.pbRatio;
+          pbState.customW = null;
+          pbState.customH = null;
+          applyPhoneBoxFrame();
+        });
       });
 
-      function applyLiveRustSnapshot(snap) {
-        if (!snap) return;
-        liveHostConnected = true;
-        const modeLbl = document.getElementById('telemetryModeLabel');
-        if (modeLbl) modeLbl.textContent = 'Live Laptop Host';
+      const pbRotateAction = () => {
+        pbState.portrait = !pbState.portrait;
+        pbState.customW = null;
+        pbState.customH = null;
+        if (!pbState.active) pbState.active = true;
+        applyPhoneBoxFrame();
+      };
+      const pbRotateBtn = document.getElementById('pbRotateBtn');
+      const optFrameRotateBtn = document.getElementById('optFrameRotateBtn');
+      if (pbRotateBtn) pbRotateBtn.addEventListener('click', pbRotateAction);
+      if (optFrameRotateBtn) optFrameRotateBtn.addEventListener('click', pbRotateAction);
 
-        const cpuLbl = document.getElementById('cpuModelLabel');
-        if (cpuLbl && snap.cpu_model) cpuLbl.textContent = snap.cpu_model;
-        const gpuLbl = document.getElementById('gpuModelLabel');
-        if (gpuLbl && snap.gpu_model) gpuLbl.textContent = snap.gpu_model;
+      const pbFullBtn = document.getElementById('pbFullscreenBtn');
+      if (pbFullBtn) pbFullBtn.addEventListener('click', () => {
+        pbState.active = false;
+        applyPhoneBoxFrame();
+        showToast('Full Screen (re-enable in Settings -> Customization)');
+      });
 
-        telemetry.cpu.push(snap.cpu_usage);
-        if (telemetry.cpu.length > HIST_LEN) telemetry.cpu.shift();
-        const ramPct = snap.ram_total_gb > 0 ? (snap.ram_used_gb / snap.ram_total_gb) * 100 : 0;
-        telemetry.ram.push(ramPct);
-        if (telemetry.ram.length > HIST_LEN) telemetry.ram.shift();
-        telemetry.gpu.push(snap.gpu_usage);
-        if (telemetry.gpu.length > HIST_LEN) telemetry.gpu.shift();
-        telemetry.net.push(Math.min(240, snap.net_down_mbs * 12));
-        if (telemetry.net.length > HIST_LEN) telemetry.net.shift();
+      const optFrameToggleBtn = document.getElementById('optFrameToggleBtn');
+      if (optFrameToggleBtn) optFrameToggleBtn.addEventListener('click', () => {
+        pbState.active = !pbState.active;
+        applyPhoneBoxFrame();
+      });
 
-        telemetry.cpuFreq = snap.cpu_freq_ghz || telemetry.cpuFreq;
-        telemetry.cpuTemp = snap.cpu_temp_c || telemetry.cpuTemp;
-        telemetry.cpuWatts = snap.cpu_watts || telemetry.cpuWatts;
-        telemetry.cpuHotspot = snap.cpu_hotspot_c || telemetry.cpuHotspot;
-        telemetry.gpuTemp = snap.gpu_temp_c || telemetry.gpuTemp;
-        telemetry.gpuWatts = snap.gpu_watts || telemetry.gpuWatts;
-        telemetry.gpuHotspot = snap.gpu_hotspot_c || telemetry.gpuHotspot;
-        telemetry.ramUsedGb = snap.ram_used_gb;
-        telemetry.swapUsedGb = snap.swap_used_gb;
-        telemetry.vramUsedGb = snap.vram_used_gb;
-        telemetry.ramTemp = snap.ram_temp_c || telemetry.ramTemp;
-        telemetry.vrmHotspot = snap.vrm_hotspot_c || telemetry.vrmHotspot;
-        telemetry.nvmeTemp = snap.nvme_temp_c || telemetry.nvmeTemp;
-        telemetry.nvmeHotspot = snap.nvme_hotspot_c || telemetry.nvmeHotspot;
-        telemetry.netDownMBs = snap.net_down_mbs;
-        telemetry.netUpKBs = snap.net_up_kbs;
+      const pbScaleDown = document.getElementById('pbScaleDownBtn');
+      const pbScaleUp = document.getElementById('pbScaleUpBtn');
+      if (pbScaleDown) pbScaleDown.addEventListener('click', () => {
+        state.custom.uiScale = Math.max(65, (state.custom.uiScale || 100) - 5);
+        saveCustom();
+        applyPhoneBoxFrame();
+      });
+      if (pbScaleUp) pbScaleUp.addEventListener('click', () => {
+        state.custom.uiScale = Math.min(125, (state.custom.uiScale || 100) + 5);
+        saveCustom();
+        applyPhoneBoxFrame();
+      });
 
-        if (Array.isArray(snap.processes)) {
-          processes.length = 0;
-          snap.processes.forEach(p => {
-            processes.push({ pid: p.pid, name: p.name, cpu: p.cpu, ram: p.ram_mb, status: p.status || 'Running' });
-          });
-        }
-
-        updateMonitorUI();
-
-        // Update exact total RAM/Swap/Drives/Uptime from real laptop hardware
-        const upDays = Math.floor((snap.uptime_sec || 0) / 86400);
-        const upHrs = Math.floor(((snap.uptime_sec || 0) % 86400) / 3600);
-        const memTop = document.getElementById('memMetaTop');
-        if (memTop) memTop.textContent = `Up ${upDays} d ${upHrs} h · ${snap.gpu_model || 'Laptop'}`;
-        const ramTxt = document.getElementById('valRamText');
-        if (ramTxt) ramTxt.textContent = `${snap.ram_used_gb.toFixed(1)} / ${snap.ram_total_gb.toFixed(0)} GB`;
-        const ramBar = document.getElementById('barRam');
-        if (ramBar && snap.ram_total_gb > 0) ramBar.style.width = `${Math.min(100, (snap.ram_used_gb / snap.ram_total_gb) * 100).toFixed(1)}%`;
-        const swapTxt = document.getElementById('valSwapText');
-        if (swapTxt) swapTxt.textContent = `${snap.swap_used_gb.toFixed(1)} / ${Math.max(1, snap.swap_total_gb).toFixed(0)} GB`;
-        const swapBar = document.getElementById('barSwap');
-        if (swapBar && snap.swap_total_gb > 0) swapBar.style.width = `${Math.min(100, (snap.swap_used_gb / snap.swap_total_gb) * 100).toFixed(1)}%`;
-
-        if (Array.isArray(snap.drives) && snap.drives.length) {
-          const ids = ['driveC', 'driveD', 'driveE'];
-          snap.drives.slice(0, 3).forEach((d, i) => {
-            const valEl = document.getElementById(ids[i]);
-            if (valEl) {
-              valEl.textContent = `${d.used_pct}%`;
-              const cell = valEl.closest('.drive-cell');
-              if (cell) {
-                const lbl = cell.querySelector('.drive-head span:first-child');
-                if (lbl) lbl.textContent = d.label;
-                const fill = cell.querySelector('.mem-bar-fill');
-                if (fill) fill.style.width = `${d.used_pct}%`;
-              }
-            }
-          });
-        }
-
-        updateLiveWidgetData();
-      }
-
-      let activeHostSocket = null;
-      let reconnectTimer = null;
-      let manualDisconnect = false;
-      let customHostUrl = store.get('hostUrl', '');
-
-      function getApiBase() {
-        if (customHostUrl) {
-          return customHostUrl.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:').replace(/\/ws\/?$/i, '');
-        }
-        return '';
-      }
-
-      function updateHostBadge(text, connected) {
-        const b = document.getElementById('hostConnBadge');
-        if (b) {
-          b.textContent = text;
-          b.style.color = connected ? 'var(--ok)' : 'var(--text-2)';
-        }
-        const modeLbl = document.getElementById('telemetryModeLabel');
-        if (modeLbl) modeLbl.textContent = connected ? 'Live Laptop Host' : 'Standalone Telemetry';
-      }
-
-      function disconnectRustHost() {
-        manualDisconnect = true;
-        clearTimeout(reconnectTimer);
-        if (activeHostSocket) { try { activeHostSocket.close(); } catch {} activeHostSocket = null; }
-        liveHostConnected = false;
-        updateHostBadge('Standalone', false);
-      }
-
-      function connectRustHost(explicitUrl) {
-        if (typeof explicitUrl === 'string') {
-          customHostUrl = explicitUrl.trim();
-          store.set('hostUrl', customHostUrl);
-        }
-        const hostInput = document.getElementById('optHostUrl');
-        if (hostInput && hostInput.value !== customHostUrl) hostInput.value = customHostUrl;
-
-        const isStaticPages = /github\.io$/i.test(window.location.hostname || '');
-        const isAndroidApk = window.location.href.startsWith('file:///android_asset/');
-        let wsUrl = customHostUrl;
-        if (!wsUrl) {
-          if (isAndroidApk) {
-            wsUrl = 'ws://127.0.0.1:7878/ws';
-            customHostUrl = wsUrl;
-          } else if (!window.location.host || window.location.protocol === 'file:' || isStaticPages) {
-            updateHostBadge('Standalone', false);
-            return;
-          } else {
-            const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-            wsUrl = `${proto}//${window.location.host}/ws`;
-          }
-        }
-
-        manualDisconnect = false;
-        clearTimeout(reconnectTimer);
-        if (activeHostSocket) { try { activeHostSocket.close(); } catch {} activeHostSocket = null; }
-
-        try {
-          updateHostBadge('Connecting...', false);
-          const ws = new WebSocket(wsUrl);
-          activeHostSocket = ws;
-          ws.onopen = () => {
-            liveHostConnected = true;
-            updateHostBadge('Connected', true);
-            showToast('Connected to laptop host');
-          };
-          ws.onmessage = ev => {
-            try { applyLiveRustSnapshot(JSON.parse(ev.data)); } catch {}
-          };
-          ws.onclose = () => {
-            liveHostConnected = false;
-            if (manualDisconnect) {
-              updateHostBadge('Standalone', false);
-              return;
-            }
-            updateHostBadge('Reconnecting...', false);
-            reconnectTimer = setTimeout(() => connectRustHost(), 3000);
-          };
-          ws.onerror = () => { try { ws.close(); } catch {} };
-        } catch {
-          updateHostBadge('Invalid URL', false);
-        }
-      }
-
-      const connectHostBtn = document.getElementById('connectHostBtn');
-      if (connectHostBtn) {
-        connectHostBtn.addEventListener('click', () => {
-          const val = (document.getElementById('optHostUrl')?.value || '').trim();
-          if (!val) { showToast('Enter a ws:// or wss:// laptop host URL'); return; }
-          connectRustHost(val);
+      // Corner drag-resize for PhoneBox Frame Window
+      const pbResizeGrip = document.getElementById('pbFrameResize');
+      if (pbResizeGrip) {
+        let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0;
+        pbResizeGrip.addEventListener('pointerdown', e => {
+          const frame = document.getElementById('phoneboxFrame');
+          if (!frame || !pbState.active) return;
+          resizing = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          const rect = frame.getBoundingClientRect();
+          startW = rect.width;
+          startH = rect.height;
+          pbResizeGrip.setPointerCapture(e.pointerId);
+          e.preventDefault();
         });
-      }
-      const disconnectHostBtn = document.getElementById('disconnectHostBtn');
-      if (disconnectHostBtn) {
-        disconnectHostBtn.addEventListener('click', () => {
-          customHostUrl = '';
-          store.set('hostUrl', '');
-          const hostInput = document.getElementById('optHostUrl');
-          if (hostInput) hostInput.value = '';
-          disconnectRustHost();
-          showToast('Switched to standalone mode');
+        pbResizeGrip.addEventListener('pointermove', e => {
+          if (!resizing) return;
+          pbState.customW = Math.round(startW + (e.clientX - startX) * 2);
+          pbState.customH = Math.round(startH + (e.clientY - startY) * 2);
+          applyPhoneBoxFrame();
         });
+        pbResizeGrip.addEventListener('pointerup', () => { resizing = false; });
       }
 
-
-      // Custom App Icon uploader (persisted in localStorage + favicon)
-      function applyCustomAppIcon(dataUrl) {
-        const img = document.getElementById('appIconPreview');
-        if (img) {
-          if (dataUrl) { img.src = dataUrl; img.classList.add('active'); }
-          else { img.removeAttribute('src'); img.classList.remove('active'); }
-        }
-        let link = document.querySelector('link[rel="icon"]');
-        if (!link) {
-          link = document.createElement('link');
-          link.rel = 'icon';
-          document.head.appendChild(link);
-        }
-        if (dataUrl) link.href = dataUrl;
-      }
-      const savedIcon = store.get('customAppIcon', '');
-      if (savedIcon) applyCustomAppIcon(savedIcon);
-      const iconInput = document.getElementById('optAppIconFile');
-      if (iconInput) {
-        iconInput.addEventListener('change', e => {
-          const f = e.target.files && e.target.files[0];
-          if (!f) return;
-          const r = new FileReader();
-          r.onload = ev => {
-            store.set('customAppIcon', ev.target.result);
-            applyCustomAppIcon(ev.target.result);
-            showToast('Custom app icon applied');
-          };
-          r.readAsDataURL(f);
-        });
-      }
-      const resetIconBtn = document.getElementById('resetAppIconBtn');
-      if (resetIconBtn) {
-        resetIconBtn.addEventListener('click', () => {
-          store.set('customAppIcon', '');
-          applyCustomAppIcon('');
-          showToast('Default icon restored');
-        });
-      }
+      window.addEventListener('resize', () => { applyPhoneBoxFrame(); });
 
       // Boot
+      applyPhoneBoxFrame();
       initDraggablePopups();
       applyTheme(state.theme);
       applyClockPrefs();
@@ -4957,7 +5014,6 @@
       renderWidgets();
       updateMonitorUI();
       startTelemetryLoop();
-      connectRustHost();
       requestAnimationFrame(frameLoop);
     })();
   </script>
