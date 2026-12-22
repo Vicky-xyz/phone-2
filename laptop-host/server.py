@@ -39,13 +39,72 @@ class TelemetryCollector:
         psutil.cpu_percent(interval=None)
         self._last_net = psutil.net_io_counters()
         self._last_net_ts = time.monotonic()
+        self._hostname = socket.gethostname()
         self._cpu_model = self._detect_cpu_model()
+        self._fallback_gpu = self._detect_gpu_model()
 
     def _detect_cpu_model(self) -> str:
+        sys_name = platform.system()
+        if sys_name == "Windows":
+            try:
+                import winreg
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+                    val, _ = winreg.QueryValueEx(k, "ProcessorNameString")
+                    if val and str(val).strip():
+                        return " ".join(str(val).split())
+            except Exception:
+                pass
+        elif sys_name == "Linux":
+            try:
+                with open("/proc/cpuinfo", "r", encoding="utf-8", errors="ignore") as f:
+                    for line in f:
+                        if line.lower().startswith("model name"):
+                            return line.split(":", 1)[1].strip()
+            except Exception:
+                pass
+        elif sys_name == "Darwin":
+            try:
+                out = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True, timeout=1).strip()
+                if out:
+                    return out
+            except Exception:
+                pass
         name = (platform.processor() or "").strip()
-        if name:
-            return name
-        return f"{platform.machine() or 'System'} Processor"
+        return name if name else f"{platform.machine() or 'System'} Processor"
+
+    def _detect_gpu_model(self) -> str:
+        sys_name = platform.system()
+        if sys_name == "Windows":
+            try:
+                out = subprocess.check_output(
+                    ["wmic", "path", "win32_VideoController", "get", "Name"],
+                    stderr=subprocess.DEVNULL, text=True, timeout=1.5
+                )
+                names = [l.strip() for l in out.splitlines() if l.strip() and l.strip().lower() != "name"]
+                if names:
+                    return names[0]
+            except Exception:
+                pass
+        elif sys_name == "Linux":
+            try:
+                out = subprocess.check_output(["lspci"], stderr=subprocess.DEVNULL, text=True, timeout=1.5)
+                for line in out.splitlines():
+                    if "VGA" in line or "3D controller" in line:
+                        return line.split(":", 2)[-1].strip()
+            except Exception:
+                pass
+        return "Integrated Graphics"
+
+    def _detect_net_iface(self) -> str:
+        try:
+            stats = psutil.net_if_stats()
+            for name, st in stats.items():
+                low = name.lower()
+                if st.isup and not any(x in low for x in ("loopback", "lo", "vethernet", "virtual", "bluetooth")):
+                    return name[:24]
+        except Exception:
+            pass
+        return "Network"
 
     def _read_nvidia_smi(self) -> Optional[Dict[str, Any]]:
         try:
@@ -114,7 +173,7 @@ class TelemetryCollector:
             vram_used_gb = nv["vram_used_gb"]
             vram_total_gb = nv["vram_total_gb"]
         else:
-            gpu_model = "System Graphics Adapter"
+            gpu_model = self._fallback_gpu
             gpu_usage = round(max(2.0, min(100.0, cpu_usage * 0.45)), 1)
             gpu_temp_c = round(42.0 + (gpu_usage / 100.0) * 34.0)
             gpu_watts = int(round(24.0 + (gpu_usage / 100.0) * 180.0))
@@ -197,6 +256,8 @@ class TelemetryCollector:
         procs = procs[:10]
 
         return {
+            "hostname": self._hostname,
+            "net_iface": self._detect_net_iface(),
             "cpu_model": self._cpu_model,
             "cpu_usage": cpu_usage,
             "cpu_freq_ghz": cpu_freq_ghz,

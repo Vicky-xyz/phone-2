@@ -2135,6 +2135,192 @@
       left: 18px;
     }
 
+
+    /* === Landscape Zero-Scroll & High-Visibility Clock (Redmi 8 / Phone Landscape) === */
+    @media (min-width: 560px) and (orientation: landscape) {
+      html:not(.pb-portrait-active) .main-grid {
+        grid-template-columns: 0.92fr 1.38fr;
+      }
+      html:not(.pb-portrait-active) .slide-screen {
+        overflow-y: hidden !important;
+        overflow-x: hidden !important;
+      }
+    }
+
+    .metric-top {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .metric-hw-name {
+      display: block;
+      font-size: 10px;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .clock-stage, .clock-view.active, .clock-hero, .digital-block {
+      min-height: 0;
+      overflow: visible;
+    }
+    .digital-time {
+      color: var(--text-1);
+      opacity: 1;
+      visibility: visible;
+      white-space: nowrap;
+    }
+    .flip-clock-wrap.active {
+      display: flex !important;
+      flex-wrap: nowrap;
+      align-items: center;
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Compact Landscape Fit (<= 520px height, e.g. Redmi 8 760x360 CSS px) */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .app-shell {
+        padding: 6px 8px 34px !important;
+        gap: 6px !important;
+      }
+      .merged-settings-btn {
+        top: 12px !important;
+        left: 14px !important;
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 8px !important;
+      }
+      .slide-screen .panel:first-child .panel-header,
+      .widgets-header {
+        padding-left: 34px !important;
+      }
+      .main-grid {
+        gap: 8px !important;
+        height: 100% !important;
+      }
+      .panel {
+        padding: 8px 10px !important;
+        gap: 6px !important;
+        height: 100% !important;
+        overflow: hidden !important;
+      }
+      .panel-header {
+        gap: 4px !important;
+      }
+      .panel-title {
+        font-size: 10.5px !important;
+      }
+      .seg-btn {
+        padding: 3px 7px !important;
+        font-size: 10px !important;
+      }
+      .clock-stage {
+        flex: 1;
+        justify-content: center !important;
+      }
+      .clock-view.active {
+        gap: 6px !important;
+      }
+      .clock-hero {
+        gap: 8px !important;
+        align-items: center !important;
+      }
+      .digital-time {
+        font-size: clamp(2rem, 5.2vw, 2.75rem) !important;
+        line-height: 1.05 !important;
+      }
+      .digital-sec {
+        font-size: 0.58em !important;
+      }
+      .flip-clock-wrap {
+        gap: 4px !important;
+        padding: 2px 0 !important;
+      }
+      .flip-unit {
+        width: calc(46px * var(--clock-scale)) !important;
+        height: calc(56px * var(--clock-scale)) !important;
+        font-size: calc(1.65rem * var(--clock-scale)) !important;
+        border-radius: 10px !important;
+      }
+      .flip-unit.flip-sec {
+        width: calc(36px * var(--clock-scale)) !important;
+        height: calc(46px * var(--clock-scale)) !important;
+        font-size: calc(1.2rem * var(--clock-scale)) !important;
+      }
+      .flip-sep {
+        font-size: calc(1.4rem * var(--clock-scale)) !important;
+      }
+      .digital-date {
+        font-size: 11px !important;
+      }
+      .tz-pill {
+        font-size: 10px !important;
+        padding: 2px 7px !important;
+      }
+      .analog-wrap {
+        display: none !important;
+      }
+      .day-progress-card {
+        padding: 6px 8px !important;
+        gap: 4px !important;
+      }
+      .metrics-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+      }
+      .metric-card {
+        padding: 6px 8px !important;
+        gap: 3px !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      .metric-label {
+        font-size: 10px !important;
+      }
+      .metric-hw-name {
+        font-size: 9px !important;
+      }
+      .metric-value {
+        font-size: 1.15rem !important;
+        line-height: 1.1 !important;
+      }
+      .metric-badge {
+        font-size: 9px !important;
+        padding: 2px 5px !important;
+      }
+      .sparkline-box {
+        height: 18px !important;
+        min-height: 16px !important;
+      }
+      .metric-sub {
+        font-size: 9.5px !important;
+      }
+      .mem-stack {
+        gap: 3px !important;
+      }
+      .mem-row-head, .drive-head {
+        font-size: 9px !important;
+      }
+      .mem-bar-track {
+        height: 4px !important;
+      }
+      .net-speeds {
+        font-size: 11px !important;
+      }
+      .slide-dock {
+        bottom: 4px !important;
+        padding: 2px 10px !important;
+        height: 26px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2288,7 +2474,7 @@
                 <div class="glass-tile metric-card stagger-item" style="--stagger-i: 2;" data-inspect="cpu" role="button" tabindex="0">
                   <div class="metric-top">
                     <div class="metric-label">Processor</div>
-                    <span class="metric-hw-name">AMD Ryzen 9 7950X 16-Core Processor</span>
+                    <span class="metric-hw-name" id="cpuHwName">Host Processor (Offline)</span>
                   </div>
                   <div class="metric-val-row">
                     <div class="metric-value" id="valCpu">42%</div>
@@ -2304,7 +2490,7 @@
                 <div class="glass-tile metric-card stagger-item" style="--stagger-i: 3;" data-inspect="gpu" role="button" tabindex="0">
                   <div class="metric-top">
                     <div class="metric-label">Graphics</div>
-                    <span class="metric-hw-name">NVIDIA GeForce RTX 4080</span>
+                    <span class="metric-hw-name" id="gpuHwName">Host Graphics (Offline)</span>
                   </div>
                   <div class="metric-val-row">
                     <div class="metric-value" id="valGpu">6%</div>
@@ -2320,7 +2506,7 @@
                 <div class="glass-tile metric-card stagger-item" style="--stagger-i: 4;" data-inspect="ram" role="button" tabindex="0">
                   <div class="metric-top">
                     <div class="metric-label">Memory</div>
-                    <span class="metric-hw-name" id="memMetaTop">Up 3 d 5 h · GeForce RTX 4080</span>
+                    <span class="metric-hw-name" id="memMetaTop">Up -- · Host Offline</span>
                   </div>
                   <div class="mem-stack">
                     <div class="mem-row">
@@ -2332,10 +2518,10 @@
                       <div class="mem-bar-track"><div class="mem-bar-fill fill-swap" id="barSwap" style="width: 28%;"></div></div>
                     </div>
                     <div class="mem-row">
-                      <div class="mem-row-head"><span>VRAM · GeForce RTX 4080</span><strong id="valVramText">5.8 / 16 GB</strong></div>
+                      <div class="mem-row-head"><span id="vramHwLabel">VRAM · Host GPU</span><strong id="valVramText">-- / -- GB</strong></div>
                       <div class="mem-bar-track"><div class="mem-bar-fill fill-vram" id="barVram" style="width: 36%;"></div></div>
                     </div>
-                    <div class="drive-row">
+                    <div class="drive-row" id="driveRow">
                       <div class="drive-cell">
                         <div class="drive-head"><span>C:</span><span id="driveC">61%</span></div>
                         <div class="mem-bar-track"><div class="mem-bar-fill" style="width: 61%;"></div></div>
@@ -3055,6 +3241,7 @@
 
       const savedTheme = store.get('theme', 'twilight');
       const state = {
+        hostMeta: { connected: false, hostname: '', cpuModel: '', gpuModel: '', netIface: '' },
         theme: VALID_THEMES.includes(savedTheme) ? savedTheme : 'twilight',
         activeSlide: 0,
         totalSlides: 4,
@@ -3843,7 +4030,7 @@
         const upTotalSec = telemetry.uptimeBaseSec + Math.floor((Date.now() - state.sessionStart) / 1000);
         const upDays = Math.floor(upTotalSec / 86400);
         const upHrs = Math.floor((upTotalSec % 86400) / 3600);
-        document.getElementById('memMetaTop').textContent = `Up ${upDays} d ${upHrs} h · GeForce RTX 4080`;
+        document.getElementById('memMetaTop').textContent = `Up ${upDays} d ${upHrs} h · ${state.hostMeta.hostname || "Local Preview"}`;
         document.getElementById('valRamText').textContent = `${telemetry.ramUsedGb.toFixed(1)} / 64 GB`;
         document.getElementById('barRam').style.width = `${Math.min(100, (telemetry.ramUsedGb / 64) * 100).toFixed(1)}%`;
         document.getElementById('valSwapText').textContent = `${telemetry.swapUsedGb.toFixed(1)} / 8 GB`;
@@ -4666,7 +4853,110 @@
           state.showSeconds = p.showSeconds;
           state.refreshMs = p.refreshMs;
           document.getElementById('rateSelect').value = String(p.refreshMs);
-          startTelemetryLoop();
+          // === Live Laptop Host WebSocket Telemetry (Real Component Names) ===
+      function applyLiveHostSnapshot(snap) {
+        if (!snap || typeof snap !== 'object') return;
+        state.hostMeta.connected = true;
+        state.hostMeta.hostname = snap.hostname || 'Laptop Host';
+        state.hostMeta.cpuModel = snap.cpu_model || 'Host Processor';
+        state.hostMeta.gpuModel = snap.gpu_model || 'Host Graphics';
+        state.hostMeta.netIface = snap.net_iface || 'Network';
+
+        const cpuEl = document.getElementById('cpuHwName');
+        if (cpuEl) cpuEl.textContent = state.hostMeta.cpuModel;
+        const gpuEl = document.getElementById('gpuHwName');
+        if (gpuEl) gpuEl.textContent = state.hostMeta.gpuModel;
+        const vramLbl = document.getElementById('vramHwLabel');
+        if (vramLbl) vramLbl.textContent = `VRAM · ${state.hostMeta.gpuModel}`;
+
+        if (typeof snap.cpu_usage === 'number') state.metrics.cpu = snap.cpu_usage;
+        if (typeof snap.gpu_usage === 'number') state.metrics.gpu = snap.gpu_usage;
+        if (typeof snap.ram_used_gb === 'number' && typeof snap.ram_total_gb === 'number' && snap.ram_total_gb > 0) {
+          state.metrics.ram = Math.round((snap.ram_used_gb / snap.ram_total_gb) * 100);
+          const ramTxt = document.getElementById('valRamText');
+          const barRam = document.getElementById('barRam');
+          if (ramTxt) ramTxt.textContent = `${snap.ram_used_gb} / ${snap.ram_total_gb} GB`;
+          if (barRam) barRam.style.width = `${Math.min(100, state.metrics.ram)}%`;
+        }
+        if (typeof snap.swap_used_gb === 'number' && typeof snap.swap_total_gb === 'number') {
+          const swTxt = document.getElementById('valSwapText');
+          const barSw = document.getElementById('barSwap');
+          const swPct = snap.swap_total_gb > 0 ? Math.min(100, Math.round((snap.swap_used_gb / snap.swap_total_gb) * 100)) : 0;
+          if (swTxt) swTxt.textContent = `${snap.swap_used_gb} / ${snap.swap_total_gb} GB`;
+          if (barSw) barSw.style.width = `${swPct}%`;
+        }
+        if (typeof snap.vram_used_gb === 'number' && typeof snap.vram_total_gb === 'number') {
+          const vrTxt = document.getElementById('valVramText');
+          const barVr = document.getElementById('barVram');
+          const subGpu = document.getElementById('subGpu');
+          const vrPct = snap.vram_total_gb > 0 ? Math.min(100, Math.round((snap.vram_used_gb / snap.vram_total_gb) * 100)) : 0;
+          if (vrTxt) vrTxt.textContent = `${snap.vram_used_gb} / ${snap.vram_total_gb} GB`;
+          if (barVr) barVr.style.width = `${vrPct}%`;
+          if (subGpu) subGpu.textContent = `${snap.vram_used_gb} / ${snap.vram_total_gb} GB VRAM`;
+        }
+        if (typeof snap.cpu_temp_c === 'number') {
+          const bCpu = document.getElementById('badgeCpu');
+          if (bCpu) bCpu.textContent = `${fmtTemp(snap.cpu_temp_c)} · ${snap.cpu_watts || 0} W`;
+          const sCpu = document.getElementById('subCpu');
+          if (sCpu) sCpu.textContent = `${snap.cpu_freq_ghz || '--'} GHz · ${snap.cpu_watts || 0} W`;
+          const hCpu = document.getElementById('hotCpu');
+          if (hCpu) hCpu.textContent = `HS ${fmtTemp(snap.cpu_hotspot_c || snap.cpu_temp_c)}`;
+        }
+        if (typeof snap.gpu_temp_c === 'number') {
+          const bGpu = document.getElementById('badgeGpu');
+          if (bGpu) bGpu.textContent = `${fmtTemp(snap.gpu_temp_c)} · ${snap.gpu_watts || 0} W`;
+          const hGpu = document.getElementById('hotGpu');
+          if (hGpu) hGpu.textContent = `HS ${fmtTemp(snap.gpu_hotspot_c || snap.gpu_temp_c)}`;
+        }
+        if (typeof snap.net_down_mbs === 'number') {
+          const nd = document.getElementById('valNetDown');
+          const nu = document.getElementById('valNetUp');
+          const nb = document.getElementById('badgeNet');
+          if (nd) nd.textContent = `↓ ${snap.net_down_mbs} MB/s`;
+          if (nu) nu.textContent = `↑ ${snap.net_up_kbs || 0} KB/s`;
+          if (nb && state.hostMeta.netIface) nb.textContent = `${state.hostMeta.netIface}`;
+        }
+        if (typeof snap.uptime_sec === 'number') {
+          const upD = Math.floor(snap.uptime_sec / 86400);
+          const upH = Math.floor((snap.uptime_sec % 86400) / 3600);
+          const mt = document.getElementById('memMetaTop');
+          if (mt) mt.textContent = `Up ${upD} d ${upH} h · ${state.hostMeta.hostname}`;
+        }
+        if (Array.isArray(snap.drives) && snap.drives.length > 0) {
+          const dr = document.getElementById('driveRow');
+          if (dr) {
+            dr.innerHTML = snap.drives.slice(0, 3).map(d =>
+              `<div class="drive-cell"><div class="drive-head"><span>${d.label}</span><span>${d.used_pct}%</span></div><div class="mem-bar-track"><div class="mem-bar-fill" style="width:${Math.min(100, d.used_pct)}%;"></div></div></div>`
+            ).join('');
+          }
+        }
+        const vc = document.getElementById('valCpu');
+        if (vc) vc.textContent = `${Math.round(state.metrics.cpu)}%`;
+        const vg = document.getElementById('valGpu');
+        if (vg) vg.textContent = `${Math.round(state.metrics.gpu)}%`;
+      }
+
+      function connectHostWS() {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const target = (location.protocol === 'http:' || location.protocol === 'https:') && location.host
+          ? `${proto}//${location.host}/ws`
+          : 'ws://127.0.0.1:7878/ws';
+        try {
+          const ws = new WebSocket(target);
+          ws.onmessage = ev => {
+            try { applyLiveHostSnapshot(JSON.parse(ev.data)); } catch (_) {}
+          };
+          ws.onclose = () => {
+            state.hostMeta.connected = false;
+            setTimeout(connectHostWS, 3000);
+          };
+          ws.onerror = () => { try { ws.close(); } catch (_) {} };
+        } catch (_) {
+          setTimeout(connectHostWS, 5000);
+        }
+      }
+      connectHostWS();
+      startTelemetryLoop();
           state.custom = Object.assign({}, state.custom, p.custom);
           store.set('custom', state.custom);
           applyClockPrefs();
@@ -4898,6 +5188,7 @@
 
         root.classList.toggle('frame-window-active', pbState.active);
         if (frame) frame.classList.toggle('portrait', pbState.portrait);
+        root.classList.toggle('pb-portrait-active', pbState.active && pbState.portrait);
         if (toggleBtn) toggleBtn.textContent = pbState.active ? 'Frame: On' : 'Frame: Off';
 
         if (pbState.active && frame) {
