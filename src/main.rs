@@ -18,7 +18,7 @@ use telemetry::{TelemetryCollector, TelemetrySnapshot};
 use tokio::sync::{broadcast, Mutex};
 use tower_http::cors::CorsLayer;
 
-const INDEX_HTML: &str = include_str!("../web/index.html");
+const INDEX_HTML: &str = include_str!("../index.html");
 
 const MANIFEST_JSON: &str = r#"{
   "name": "Aether Pulse Secondary Display",
