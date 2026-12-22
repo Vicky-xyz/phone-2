@@ -12,6 +12,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Apply custom_icon.png if uploaded
+        run: |
+          if [ -f custom_icon.png ]; then
+            mkdir -p app/src/main/res/mipmap-xxxhdpi
+            cp custom_icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            echo "Applied custom_icon.png"
+          fi
+
       - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
