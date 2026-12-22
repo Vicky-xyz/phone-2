@@ -1942,6 +1942,36 @@
     }
     .app-custom-icon.active { display: block; }
 
+
+    /* Merged Settings Button (No Top Page Header) + Accessible Screen Scale */
+    .merged-settings-btn {
+      position: fixed;
+      top: max(26px, calc(env(safe-area-inset-top) + 18px));
+      left: max(30px, calc(env(safe-area-inset-left) + 20px));
+      z-index: 35;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(var(--glass-tint-rgb), calc(var(--glass-refraction) + 0.08));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+    .slide-screen .panel:first-child .panel-header,
+    .widgets-header {
+      padding-left: 42px;
+    }
+    .app-shell {
+      height: 100dvh;
+      width: 100dvw;
+      zoom: var(--ui-scale, 1);
+    }
+    .slide-screen {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
   </style>
 </head>
 <body>
@@ -1951,27 +1981,13 @@
 
   <div class="app-shell" id="appShell">
     <!-- Minimal Top Bar: Left Corner Settings Icon + Centered Screen Switcher -->
-    <header class="topbar glass">
-      <button class="settings-corner-btn" id="openSettingsBtn" aria-label="Settings" title="Settings (Wallpaper, Time Format, Widgets & Customization)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
-
-      <div class="topbar-nav-wrap">
-        <nav class="segmented" aria-label="Sliding screens">
-          <button class="seg-btn active" data-slide-to="0" id="modeDashboardBtn">Overview</button>
-          <button class="seg-btn" data-slide-to="1" id="slideThermalsBtn">Thermals &amp; Hotspots</button>
-          <button class="seg-btn" data-slide-to="2" id="slideWidgetsBtn">Widgets</button>
-          <button class="seg-btn" data-slide-to="3" id="modeFocusBtn">Focus Clock</button>
-        </nav>
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; align-items: center;" aria-hidden="true">
-        <span class="live-dot" id="liveDot" title="Live Telemetry Active"></span>
-      </div>
-    </header>
+    <!-- Settings Icon Merged Directly Into Page (No Top Header Bar) -->
+    <button class="settings-corner-btn merged-settings-btn" id="openSettingsBtn" aria-label="Settings" title="Settings">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
 
     <!-- Landscape Sliding Screens Container -->
     <main class="slider-viewport" id="sliderViewport">
@@ -2641,6 +2657,14 @@
 
       <div class="cust-label">Glassmorphism (Blur · Refraction · Depth)</div>
       <div class="glass-tile slider-card">
+        <div class="slider-row"><span>Screen Size / UI Scale</span><strong id="lblUiScale" style="font-family: var(--font-mono); color: var(--accent);">100%</strong></div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <input type="range" id="optUiScale" min="65" max="125" step="5" value="100" style="flex: 1;" />
+          <button class="btn" id="autoFitScaleBtn" style="padding: 4px 8px; font-size: 11px;">Auto Fit</button>
+        </div>
+      </div>
+
+      <div class="glass-tile slider-card">
         <div class="slider-row"><span>Blur Value</span><strong id="lblBlur" style="font-family: var(--font-mono); color: var(--accent);">20px</strong></div>
         <input type="range" id="optBlur" min="0" max="36" step="1" value="20" />
       </div>
@@ -2825,6 +2849,7 @@
       const DEFAULT_CUSTOM = {
         appTitle: 'Aether Pulse',
         customAccent: '',
+        uiScale: 100,
         blur: 20,
         radius: 20,
         opacity: 15,
@@ -3214,6 +3239,12 @@
       function applyCustomizations() {
         const c = state.custom;
         const root = document.documentElement;
+        const uiSc = Math.max(65, Math.min(125, c.uiScale || 100));
+        root.style.setProperty('--ui-scale', (uiSc / 100).toFixed(2));
+        const optUi = document.getElementById('optUiScale');
+        const lblUi = document.getElementById('lblUiScale');
+        if (optUi) optUi.value = uiSc;
+        if (lblUi) lblUi.textContent = `${uiSc}%`;
         root.style.setProperty('--glass-blur', `${c.blur}px`);
         root.style.setProperty('--r-card', `${c.radius}px`);
         root.style.setProperty('--r-tile', `${Math.max(8, c.radius - 8)}px`);
@@ -4389,6 +4420,18 @@
 
       document.getElementById('optAccentColor').addEventListener('input', e => { state.custom.customAccent = e.target.value; saveCustom(); });
       document.getElementById('resetAccentBtn').addEventListener('click', () => { state.custom.customAccent = ''; saveCustom(); showToast('Restored palette accent'); });
+      const optUiScaleEl = document.getElementById('optUiScale');
+      if (optUiScaleEl) optUiScaleEl.addEventListener('input', e => { state.custom.uiScale = parseInt(e.target.value, 10); saveCustom(); });
+      const autoFitBtn = document.getElementById('autoFitScaleBtn');
+      if (autoFitBtn) autoFitBtn.addEventListener('click', () => {
+        const w = window.innerWidth, ht = window.innerHeight;
+        let fit = 100;
+        if (ht < 420 || w < 720) fit = 80;
+        else if (ht < 520 || w < 900) fit = 90;
+        state.custom.uiScale = fit;
+        saveCustom();
+        showToast(`Screen scale: ${fit}%`);
+      });
       document.getElementById('optBlur').addEventListener('input', e => { state.custom.blur = parseInt(e.target.value, 10); saveCustom(); });
       document.getElementById('optRadius').addEventListener('input', e => { state.custom.radius = parseInt(e.target.value, 10); saveCustom(); });
       document.getElementById('optOpacity').addEventListener('input', e => { state.custom.opacity = parseInt(e.target.value, 10); saveCustom(); });
