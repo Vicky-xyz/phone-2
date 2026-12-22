@@ -2321,6 +2321,182 @@
       }
     }
 
+
+    /* === Landscape-First Zero-Waste Spacing & Maximum Content Area === */
+    .app-shell {
+      max-width: 100% !important;
+      padding: 6px !important;
+      gap: 0 !important;
+    }
+    .slider-viewport {
+      border-radius: 14px !important;
+    }
+    .slide-screen {
+      padding: 0 !important;
+    }
+    .main-grid {
+      gap: 6px !important;
+      height: 100% !important;
+    }
+    @media (orientation: landscape) {
+      html:not(.pb-portrait-active) .main-grid {
+        grid-template-columns: 0.88fr 1.42fr !important;
+      }
+      html:not(.pb-portrait-active) .slide-screen {
+        overflow-y: hidden !important;
+        overflow-x: hidden !important;
+      }
+    }
+    .panel {
+      padding: 8px 10px !important;
+      gap: 6px !important;
+      border-radius: 14px !important;
+    }
+    .panel-header {
+      gap: 4px !important;
+      min-height: 24px;
+    }
+    .merged-settings-btn {
+      top: 10px !important;
+      left: 12px !important;
+      width: 26px !important;
+      height: 26px !important;
+      border-radius: 8px !important;
+    }
+    .slide-screen .panel:first-child .panel-header,
+    .widgets-header {
+      padding-left: 32px !important;
+    }
+    /* Float slim slide-dock so it never steals a full flex row */
+    .slide-dock {
+      position: absolute !important;
+      bottom: 6px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 25 !important;
+      padding: 2px 10px !important;
+      height: 24px !important;
+      gap: 8px !important;
+      border-radius: 999px !important;
+      opacity: 0.88;
+    }
+    .slide-dock:hover { opacity: 1; }
+    .slide-arrow {
+      width: 20px !important;
+      height: 20px !important;
+      font-size: 13px !important;
+    }
+    .metrics-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      flex: 1 !important;
+      min-height: 0 !important;
+    }
+    .metric-card {
+      padding: 7px 9px !important;
+      gap: 3px !important;
+      border-radius: 12px !important;
+      min-height: 0 !important;
+      justify-content: space-between;
+    }
+    .sparkline-box {
+      flex: 1;
+      min-height: 18px !important;
+      max-height: 36px;
+    }
+    .clock-stage {
+      flex: 1 !important;
+      justify-content: center !important;
+      padding-bottom: 18px;
+    }
+    .clock-view.active {
+      gap: 8px !important;
+    }
+    .day-progress-card {
+      padding: 6px 8px !important;
+      gap: 4px !important;
+      margin-top: 2px !important;
+    }
+    /* Larger PhoneBox desktop frame with slimmer bezel */
+    html.frame-window-active .phonebox-stage {
+      padding: 8px 12px 48px !important;
+      gap: 8px !important;
+    }
+    html.frame-window-active .phonebox-frame {
+      padding: 8px !important;
+      border-radius: 28px !important;
+    }
+    html.frame-window-active .phonebox-screen {
+      border-radius: 20px !important;
+    }
+    html.frame-window-active .phonebox-bar {
+      bottom: 8px !important;
+      padding: 4px 8px !important;
+    }
+    /* Ultra-tight fit for compact phone landscape (Redmi 8 760x360 CSS px) */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .app-shell {
+        padding: 4px !important;
+      }
+      .merged-settings-btn {
+        top: 8px !important;
+        left: 9px !important;
+        width: 24px !important;
+        height: 24px !important;
+      }
+      .slide-screen .panel:first-child .panel-header,
+      .widgets-header {
+        padding-left: 28px !important;
+      }
+      .main-grid {
+        gap: 5px !important;
+      }
+      .panel {
+        padding: 6px 8px !important;
+        gap: 4px !important;
+      }
+      .metrics-grid {
+        gap: 5px !important;
+      }
+      .metric-card {
+        padding: 5px 7px !important;
+        gap: 2px !important;
+      }
+      .clock-stage {
+        padding-bottom: 16px !important;
+      }
+      .digital-time {
+        font-size: clamp(2.1rem, 5.8vw, 2.9rem) !important;
+      }
+      .flip-unit {
+        width: calc(48px * var(--clock-scale)) !important;
+        height: calc(58px * var(--clock-scale)) !important;
+        font-size: calc(1.75rem * var(--clock-scale)) !important;
+      }
+      .flip-unit.flip-sec {
+        width: calc(36px * var(--clock-scale)) !important;
+        height: calc(46px * var(--clock-scale)) !important;
+        font-size: calc(1.25rem * var(--clock-scale)) !important;
+      }
+      .slide-dock {
+        bottom: 3px !important;
+        height: 20px !important;
+        padding: 1px 8px !important;
+      }
+    }
+
+
+    /* === Pure Phone Panel Mode (Settings Controlled From Laptop ADB Panel) === */
+    html.phone-panel-mode .merged-settings-btn {
+      display: none !important;
+    }
+    html.phone-panel-mode .slide-screen .panel:first-child .panel-header,
+    html.phone-panel-mode .widgets-header {
+      padding-left: 0 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -4944,7 +5120,31 @@
         try {
           const ws = new WebSocket(target);
           ws.onmessage = ev => {
-            try { applyLiveHostSnapshot(JSON.parse(ev.data)); } catch (_) {}
+            try {
+              const msg = JSON.parse(ev.data);
+              if (msg.type === 'config' && msg.config) {
+                const rc = msg.config;
+                if (typeof rc.is24h === 'boolean') state.is24h = rc.is24h;
+                if (typeof rc.showSeconds === 'boolean') state.showSeconds = rc.showSeconds;
+                if (typeof rc.showAnalog === 'boolean') state.showAnalog = rc.showAnalog;
+                if (rc.custom && typeof rc.custom === 'object') {
+                  Object.assign(state.custom, rc.custom);
+                  store.set('custom', state.custom);
+                }
+                if (rc.theme) applyTheme(rc.theme);
+                else applyCustomizations();
+                applyClockPrefs();
+              } else if (msg.type === 'command') {
+                if (msg.action === 'goto_slide' && typeof msg.slide === 'number') {
+                  const dot = document.querySelector(`.slide-dot[data-slide-to="${msg.slide}"]`);
+                  if (dot) dot.click();
+                } else if (msg.action === 'reload') {
+                  location.reload();
+                }
+              } else {
+                applyLiveHostSnapshot(msg);
+              }
+            } catch (_) {}
           };
           ws.onclose = () => {
             state.hostMeta.connected = false;
@@ -4955,6 +5155,9 @@
           setTimeout(connectHostWS, 5000);
         }
       }
+      const urlParams = new URLSearchParams(location.search);
+      const isPhonePanel = !urlParams.has('settings') && (urlParams.get('panel') === '1' || /wv|Android/i.test(navigator.userAgent));
+      if (isPhonePanel) document.documentElement.classList.add('phone-panel-mode');
       connectHostWS();
       startTelemetryLoop();
           state.custom = Object.assign({}, state.custom, p.custom);

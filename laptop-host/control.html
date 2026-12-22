@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether Pulse — Laptop Control Panel (ADB)</title>
+  <style>
+    :root {
+      --bg: #0c0f15;
+      --surface: #141923;
+      --surface-2: #1b2230;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #edf2f9;
+      --muted: #8f9db3;
+      --accent: #88c0d0;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #182030 0%, var(--bg) 60%);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+    }
+    .sidebar {
+      background: rgba(16, 20, 29, 0.94);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .sb-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sb-title { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+    .sb-sub { font-size: 11px; color: var(--muted); }
+    .pill {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .pill.offline {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: var(--warn);
+    }
+    .sb-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button, select {
+      appearance: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover, select:hover { background: #242e40; border-color: rgba(255,255,255,0.22); }
+    button.active {
+      background: rgba(136, 192, 208, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="color"] { width: 32px; height: 24px; border: 0; background: none; cursor: pointer; }
+    .val { font-family: ui-monospace, monospace; color: var(--accent); font-size: 11.5px; }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .bezel {
+      width: min(860px, calc(100vw - 440px));
+      aspect-ratio: 19 / 9;
+      padding: 10px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, #2a303c, #11141a);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+    .bezel iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 21px;
+      background: #0f131a;
+      display: block;
+    }
+    .status-log {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; overflow-y: auto; height: auto; }
+      .sidebar { height: auto; }
+      .bezel { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div>
+        <div class="sb-title">Aether Pulse Control Panel</div>
+        <div class="sb-sub">Laptop ADB Host · Live Sync to Phone</div>
+      </div>
+      <span class="pill offline" id="adbPill">ADB: Checking...</span>
+    </div>
+
+    <div class="sb-body">
+      <div class="card">
+        <div class="card-title"><span>ADB USB Phone Link</span><span id="clientCount" class="val">0 live</span></div>
+        <div class="btn-grid">
+          <button class="primary" id="btnAdbConnect">⚡ ADB Reverse + Launch</button>
+          <button id="btnReloadPhone">↻ Reload Phone</button>
+        </div>
+        <div class="status-log" id="adbLog">adb reverse tcp:7878 tcp:7878</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Remote Phone Screen</div>
+        <div class="btn-grid">
+          <button data-slide="0" class="active">Overview</button>
+          <button data-slide="1">Thermals</button>
+          <button data-slide="2">Widgets</button>
+          <button data-slide="3">Focus Clock</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Presets</div>
+        <div class="btn-row">
+          <button data-preset="redmi8">Redmi 8 Optimal</button>
+          <button data-preset="twilight">Twilight Glass</button>
+          <button data-preset="warm">Warm Stone</button>
+          <button data-preset="onyx">Charcoal Onyx</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Theme &amp; Accent</div>
+        <div class="btn-grid">
+          <button data-theme="twilight">Twilight</button>
+          <button data-theme="warm-stone">Warm Stone</button>
+          <button data-theme="cool-slate">Cool Slate</button>
+          <button data-theme="charcoal-onyx">Charcoal Onyx</button>
+        </div>
+        <div class="row">
+          <span>Custom Accent</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="color" id="inpAccent" value="#88c0d0" />
+            <button id="btnResetAccent">Default</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Clock &amp; Units</div>
+        <div class="row">
+          <span>Clock Style</span>
+          <select id="selClockModel">
+            <option value="flip">3D Flip Clock</option>
+            <option value="digital">Digital Clock</option>
+          </select>
+        </div>
+        <div class="row">
+          <span>Clock Font</span>
+          <select id="selClockFont">
+            <option value="mono">JetBrains Mono</option>
+            <option value="sans">Inter Sans</option>
+            <option value="serif">Editorial Serif</option>
+          </select>
+        </div>
+        <div class="row">
+          <span>24-Hour Format</span>
+          <input type="checkbox" id="chk24h" checked />
+        </div>
+        <div class="row">
+          <span>Show Seconds</span>
+          <input type="checkbox" id="chkSec" checked />
+        </div>
+        <div class="row">
+          <span>Temperature Unit</span>
+          <select id="selTemp">
+            <option value="C">Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Display &amp; Glassmorphism</div>
+        <div>
+          <div class="row"><span>Phone UI Scale</span><span class="val" id="vScale">85%</span></div>
+          <input type="range" id="rngScale" min="65" max="125" step="5" value="85" />
+        </div>
+        <div>
+          <div class="row"><span>Blur Value</span><span class="val" id="vBlur">10px</span></div>
+          <input type="range" id="rngBlur" min="0" max="32" step="1" value="10" />
+        </div>
+        <div>
+          <div class="row"><span>Refraction</span><span class="val" id="vRefr">0.15</span></div>
+          <input type="range" id="rngRefr" min="4" max="35" step="1" value="15" />
+        </div>
+        <div>
+          <div class="row"><span>Corner Radius</span><span class="val" id="vRad">18px</span></div>
+          <input type="range" id="rngRad" min="8" max="28" step="1" value="18" />
+        </div>
+        <div class="row">
+          <span>Reduce Motion (Redmi 8 FPS)</span>
+          <input type="checkbox" id="chkMotion" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Wallpaper Sync</div>
+        <div class="btn-row">
+          <input type="file" id="inpWall" accept="image/*" style="font-size:11px;max-width:210px;" />
+          <button id="btnClearWall">Clear</button>
+        </div>
+        <div>
+          <div class="row"><span>Wallpaper Dim</span><span class="val" id="vDim">35%</span></div>
+          <input type="range" id="rngDim" min="0" max="80" step="5" value="35" />
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top">
+      <span>Live Phone Preview (Redmi 8 · 19:9 Landscape)</span>
+      <span>·</span>
+      <span id="syncState">Syncing via localhost:7878</span>
+    </div>
+    <div class="bezel">
+      <iframe id="phonePreview" src="/?panel=1" title="Live Phone Panel Preview"></iframe>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      let cfg = {
+        theme: 'twilight', is24h: true, showSeconds: true, showAnalog: false, refreshMs: 1000,
+        custom: { customAccent: '', blur: 10, opacity: 15, depth: 10, radius: 18, uiScale: 85, clockModel: 'flip', clockFont: 'mono', clockScale: 100, tempUnit: 'C', ambientMesh: true, reduceMotion: false, wallpaperData: '', wallpaperDim: 35, wallpaperBlur: 0 }
+      };
+      const isHosted = location.protocol === 'http:' || location.protocol === 'https:';
+      const syncEl = document.getElementById('syncState');
+      const adbPill = document.getElementById('adbPill');
+      const adbLog = document.getElementById('adbLog');
+      const clientCount = document.getElementById('clientCount');
+
+      function hydrateUI() {
+        const c = cfg.custom || {};
+        document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === cfg.theme));
+        document.getElementById('selClockModel').value = c.clockModel || 'flip';
+        document.getElementById('selClockFont').value = c.clockFont || 'mono';
+        document.getElementById('chk24h').checked = cfg.is24h !== false;
+        document.getElementById('chkSec').checked = cfg.showSeconds !== false;
+        document.getElementById('selTemp').value = c.tempUnit || 'C';
+        document.getElementById('rngScale').value = c.uiScale || 85;
+        document.getElementById('vScale').textContent = `${c.uiScale || 85}%`;
+        document.getElementById('rngBlur').value = c.blur ?? 10;
+        document.getElementById('vBlur').textContent = `${c.blur ?? 10}px`;
+        document.getElementById('rngRefr').value = c.opacity ?? 15;
+        document.getElementById('vRefr').textContent = ((c.opacity ?? 15) / 100).toFixed(2);
+        document.getElementById('rngRad').value = c.radius ?? 18;
+        document.getElementById('vRad').textContent = `${c.radius ?? 18}px`;
+        document.getElementById('chkMotion').checked = !!c.reduceMotion;
+        document.getElementById('rngDim').value = c.wallpaperDim ?? 35;
+        document.getElementById('vDim').textContent = `${c.wallpaperDim ?? 35}%`;
+      }
+
+      let pushTimer = null;
+      function pushConfig() {
+        hydrateUI();
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(async () => {
+          if (!isHosted) { syncEl.textContent = 'Run start_adb.bat on laptop to sync live'; return; }
+          try {
+            const res = await fetch('/api/config', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(cfg)
+            });
+            if (res.ok) syncEl.textContent = `Synced to phone (${new Date().toLocaleTimeString()})`;
+          } catch (e) {
+            syncEl.textContent = 'Host offline — start server.py';
+          }
+        }, 60);
+      }
+
+      async function sendCmd(action, slide = null) {
+        if (!isHosted) return;
+        try {
+          await fetch('/api/command', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, slide })
+          });
+        } catch (_) {}
+      }
+
+      async function pollAdb() {
+        if (!isHosted) {
+          adbPill.textContent = 'Offline Preview';
+          adbLog.textContent = 'Run laptop-host/start_adb.bat -> http://127.0.0.1:7878/control';
+          return;
+        }
+        try {
+          const r = await fetch('/api/adb/status');
+          const d = await r.json();
+          clientCount.textContent = `${d.connected_clients || 0} live`;
+          const ready = (d.devices || []).filter(x => x.state === 'device');
+          if (ready.length > 0) {
+            adbPill.textContent = `ADB: ${ready[0].serial}`;
+            adbPill.classList.remove('offline');
+            adbLog.textContent = `Connected USB device: ${ready.map(x => x.serial).join(', ')}`;
+          } else {
+            adbPill.textContent = 'ADB: No Phone';
+            adbPill.classList.add('offline');
+            adbLog.textContent = d.adb_available ? 'Plug Redmi 8 USB & authorize debugging' : 'adb not in PATH';
+          }
+        } catch (_) {
+          adbPill.textContent = 'Host Offline';
+          adbPill.classList.add('offline');
+        }
+      }
+
+      document.getElementById('btnAdbConnect').addEventListener('click', async () => {
+        if (!isHosted) return;
+        adbLog.textContent = 'Running adb reverse + launching AetherPulse...';
+        try {
+          const r = await fetch('/api/adb/connect', { method: 'POST' });
+          const d = await r.json();
+          adbLog.textContent = d.log || (d.ok ? 'Connected' : 'Failed');
+          pollAdb();
+        } catch (e) { adbLog.textContent = String(e); }
+      });
+      document.getElementById('btnReloadPhone').addEventListener('click', () => sendCmd('reload'));
+
+      document.querySelectorAll('[data-slide]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-slide]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          sendCmd('goto_slide', parseInt(btn.dataset.slide, 10));
+        });
+      });
+
+      document.querySelectorAll('[data-theme]').forEach(btn => {
+        btn.addEventListener('click', () => { cfg.theme = btn.dataset.theme; pushConfig(); });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'redmi8') {
+            cfg.theme = 'twilight';
+            Object.assign(cfg.custom, { blur: 8, uiScale: 80, reduceMotion: true, clockModel: 'flip', radius: 14 });
+          } else if (p === 'twilight') {
+            cfg.theme = 'twilight';
+            Object.assign(cfg.custom, { blur: 20, opacity: 15, uiScale: 90, reduceMotion: false });
+          } else if (p === 'warm') {
+            cfg.theme = 'warm-stone';
+            Object.assign(cfg.custom, { blur: 14, opacity: 18, uiScale: 85 });
+          } else if (p === 'onyx') {
+            cfg.theme = 'charcoal-onyx';
+            Object.assign(cfg.custom, { blur: 12, opacity: 14, uiScale: 85 });
+          }
+          pushConfig();
+        });
+      });
+
+      document.getElementById('inpAccent').addEventListener('input', e => { cfg.custom.customAccent = e.target.value; pushConfig(); });
+      document.getElementById('btnResetAccent').addEventListener('click', () => { cfg.custom.customAccent = ''; pushConfig(); });
+      document.getElementById('selClockModel').addEventListener('change', e => { cfg.custom.clockModel = e.target.value; pushConfig(); });
+      document.getElementById('selClockFont').addEventListener('change', e => { cfg.custom.clockFont = e.target.value; pushConfig(); });
+      document.getElementById('chk24h').addEventListener('change', e => { cfg.is24h = e.target.checked; pushConfig(); });
+      document.getElementById('chkSec').addEventListener('change', e => { cfg.showSeconds = e.target.checked; pushConfig(); });
+      document.getElementById('selTemp').addEventListener('change', e => { cfg.custom.tempUnit = e.target.value; pushConfig(); });
+      document.getElementById('rngScale').addEventListener('input', e => { cfg.custom.uiScale = parseInt(e.target.value, 10); pushConfig(); });
+      document.getElementById('rngBlur').addEventListener('input', e => { cfg.custom.blur = parseInt(e.target.value, 10); pushConfig(); });
+      document.getElementById('rngRefr').addEventListener('input', e => { cfg.custom.opacity = parseInt(e.target.value, 10); pushConfig(); });
+      document.getElementById('rngRad').addEventListener('input', e => { cfg.custom.radius = parseInt(e.target.value, 10); pushConfig(); });
+      document.getElementById('chkMotion').addEventListener('change', e => { cfg.custom.reduceMotion = e.target.checked; pushConfig(); });
+      document.getElementById('rngDim').addEventListener('input', e => { cfg.custom.wallpaperDim = parseInt(e.target.value, 10); pushConfig(); });
+
+      document.getElementById('inpWall').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { cfg.custom.wallpaperData = String(reader.result || ''); pushConfig(); };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('btnClearWall').addEventListener('click', () => { cfg.custom.wallpaperData = ''; pushConfig(); });
+
+      // Boot
+      if (isHosted) {
+        fetch('/api/config').then(r => r.json()).then(d => { cfg = d; hydrateUI(); }).catch(() => hydrateUI());
+      } else {
+        hydrateUI();
+      }
+      pollAdb();
+      setInterval(pollAdb, 4000);
+    })();
+  </script>
+</body>
+</html>
