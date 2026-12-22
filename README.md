@@ -1,25 +1,17 @@
-# Aether Pulse — Python & GitHub Pages Phone Secondary Display
+# Aether Pulse Android APK + Python Laptop Host
 
-Zero-compiler Python host (`FastAPI` + `Uvicorn` + `psutil`) + GitHub Pages static web app. Connects Android phone to laptop over **ADB USB** or **Wi-Fi** as a fullscreen glassmorphism secondary display.
+## Get Installable APK (Zero Android Studio Install)
+1. Upload this folder to a GitHub repository (`main` branch).
+2. Open **Actions** tab -> wait ~90s for **Build Android APK** workflow.
+3. Download **AetherPulse-APK** artifact -> unzip -> install `AetherPulse.apk` on Android phone.
 
-## Quick Start (ADB USB on Windows/Linux/macOS)
+## Connect to Laptop (ADB USB)
+```bash
+cd laptop-host
+pip install -r requirements.txt
+adb reverse tcp:7878 tcp:7878
+python server.py
+```
+(Windows shortcut: double-click `laptop-host/start_adb.bat`)
 
-1. Install Python 3.9+ and dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. Connect phone via USB (USB debugging ON) and run:
-   ```bash
-   adb reverse tcp:7878 tcp:7878
-   python server.py
-   ```
-   *(Windows shortcut: double-click `start_adb.bat`)*
-3. Open `http://127.0.0.1:7878` on phone browser -> landscape -> **Add to Home screen**.
-
-## Wi-Fi Mode
-Run `python server.py`, then open `http://<laptop-ip>:7878` on phone (same Wi-Fi). Allow Python in Windows Defender Firewall (Private network).
-
-## GitHub Pages Mode
-1. Upload all files to GitHub repo.
-2. **Settings -> Pages -> Build and deployment -> Source -> GitHub Actions**.
-3. Open `https://<username>.github.io/<repo>/`. To link live laptop stats over HTTPS, tunnel port `7878` (`cloudflared tunnel --url http://127.0.0.1:7878`) and paste `wss://<tunnel-domain>/ws` in **Settings -> Monitor & Layout -> Laptop Host**.
+Open **Aether Pulse** app on phone — auto-connects to `ws://127.0.0.1:7878/ws` in fullscreen landscape with Wake Lock. For Wi-Fi, set `ws://<laptop-ip>:7878/ws` in **Settings -> Monitor & Layout -> Laptop Host**.

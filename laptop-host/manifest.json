@@ -1,0 +1,9 @@
+{
+  "name": "Aether Pulse Secondary Display",
+  "short_name": "Aether Pulse",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0f131a",
+  "theme_color": "#0f131a",
+  "start_url": "./"
+}
